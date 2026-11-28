@@ -1,5 +1,7 @@
 # Шаблон личного компаньона
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24638483.svg)](https://doi.org/10.5281/zenodo.24638483)
+
 English: [README.md](README.md). A step-by-step guide: [docs/GUIDE.md](docs/GUIDE.md).
 
 Это личный Telegram-бот на Python (aiogram) с долгой памятью на диске. Он отвечает только тем людям, чьи id ты записал, и только в личном чате. Текст пишет модель xAI `grok-4.20-0309-non-reasoning` через `https://api.x.ai/v1`. В зависимостях для этого стоит библиотека `openai`. Ключ твой: `XAI_API_KEY`.

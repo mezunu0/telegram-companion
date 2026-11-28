@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: If you use this template, please cite it as below.
+title: Telegram Companion Template
+authors:
+  - alias: albedo-69
+version: 1.0.0
+date-released: 2026-11-29
+doi: 10.5281/zenodo.24638483
+license: MIT
+repository-code: https://github.com/albedo-69/telegram-companion
+type: software
+abstract: A self-hosted personal AI companion bot for Telegram with long-term memory, configured by a character card.
+keywords:
+  - telegram-bot
+  - ai-companion
+  - chatbot
+  - python
+  - long-term-memory

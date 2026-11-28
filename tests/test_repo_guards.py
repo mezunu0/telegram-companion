@@ -88,11 +88,20 @@ def _public_repo_url():
     return f"https://github.com/{owner}/telegram-companion"
 
 
+def _citation_author():
+    """Author alias in the citation files. Built from parts, like the needles."""
+    return "".join(("al", "bedo", "-69"))
+
+
+CITATION_FILES = {"CITATION.cff", ".zenodo.json"}
+
+
 def test_tree_has_no_personal_names():
     needles = _forbidden_needles()
     skip_dirs = {".git", ".venv", "__pycache__"}
     copyright_line = _mit_copyright_line()
     public_url = _public_repo_url().casefold()
+    author = _citation_author().casefold()
     hits = []
     for dirpath, dirnames, filenames in os.walk(ROOT):
         dirnames[:] = [name for name in dirnames if name not in skip_dirs]
@@ -106,6 +115,8 @@ def test_tree_has_no_personal_names():
             if rel == "LICENSE":
                 text = text.replace(copyright_line, "", 1)
             folded = text.casefold().replace(public_url, "")
+            if rel in CITATION_FILES:
+                folded = folded.replace(author, "")
             for needle in needles:
                 if needle in folded:
                     hits.append((rel, needle))

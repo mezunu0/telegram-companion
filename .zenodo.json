@@ -1,0 +1,18 @@
+{
+  "title": "Telegram Companion Template",
+  "description": "A self-hosted personal AI companion bot for Telegram with long-term memory, configured by a character card.",
+  "creators": [
+    {
+      "name": "albedo-69"
+    }
+  ],
+  "license": "MIT",
+  "upload_type": "software",
+  "keywords": [
+    "telegram-bot",
+    "ai-companion",
+    "chatbot",
+    "python",
+    "long-term-memory"
+  ]
+}

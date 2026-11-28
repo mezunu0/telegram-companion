@@ -1,5 +1,7 @@
 # Personal companion template
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24638483.svg)](https://doi.org/10.5281/zenodo.24638483)
+
 Russian: [README.ru.md](README.ru.md). A step-by-step walkthrough: [docs/GUIDE.ru.md](docs/GUIDE.ru.md).
 
 A private Telegram bot in Python (aiogram) with long-term memory on disk. It answers only the people you list, and only in a private chat. Text comes from the xAI model `grok-4.20-0309-non-reasoning` through `https://api.x.ai/v1`. The `openai` library talks to that API. The key is yours, `XAI_API_KEY`.
