@@ -1,0 +1,34 @@
+[
+  {
+    "role": "system",
+    "content": "SYSTEM-PROMPT\n\n### Personality and facts:\nPERSONALITY\n\n### Memory (summary):\nDIARY\n\n### Relevant facts:\n- стабильный\n\n### Similar moments from the archive:\n- Companion: архив"
+  },
+  {
+    "role": "user",
+    "content": "как ты"
+  },
+  {
+    "role": "assistant",
+    "content": "Я тихо говорю и смотрю к тебе, спокойно."
+  },
+  {
+    "role": "user",
+    "content": "не спится"
+  },
+  {
+    "role": "assistant",
+    "content": "Я тихо говорю и смотрю к плечу, спокойно."
+  },
+  {
+    "role": "system",
+    "content": "It is Monday, 2 November 2026, 07:15 (UTC). 1 hour has passed since the previous message. Use the language of the character card and of the user's messages. A Russian card and Russian messages stay in Russian, including the diary and the facts."
+  },
+  {
+    "role": "system",
+    "content": "Your recent replies opened like this: «Я тихо говорю и смотрю к тебе спокойно», «Я тихо говорю и смотрю к плечу спокойно». Open differently and do not repeat the same sequence (action → address → voice → question → ending). Change the rhythm and length to fit the situation. Write about yourself in the first person. Reply in the language of the character card and the user's message."
+  },
+  {
+    "role": "user",
+    "content": "я тут"
+  }
+]

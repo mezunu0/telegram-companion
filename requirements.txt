@@ -1,0 +1,6 @@
+openai==3.42.1
+python-dotenv==1.2.4
+aiogram==3.31.0
+sentence-transformers==6.2.0
+numpy==2.5.4
+tzdata==2026.6

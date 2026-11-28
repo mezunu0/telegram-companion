@@ -1,0 +1,15 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+logs/
+*.log
+
+# Real prompt files. Checked-in examples end in .example.txt.
+prompts/*.txt
+!prompts/*.example.txt
+
+# Runtime memory. The placeholder and the empty example stay in git.
+data/*
+!data/.gitkeep
+!data/facts.example.json
