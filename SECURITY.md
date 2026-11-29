@@ -38,8 +38,8 @@ The bot answers only in a private chat, and only if the sender's numeric id is `
 - On a VPS, log in with an SSH key. Do not leave password login on if you can turn it off.
 - The optional systemd example in the guide is not installed for you. If you use it, point `EnvironmentFile` at `.env` and do not paste secrets into the unit file.
 - Stop the bot before you copy `data/`.
-- `.venv/bin/python -m scripts.pin_fact "some text"` puts that text on the process command line, where a shell history can keep it. Prefer `.venv/bin/python -m scripts.pin_fact --id NUMBER` when the fact is already in the file. On Windows the interpreter is `.venv\Scripts\python.exe`.
-- `.venv/bin/python memory.py eval-archive PATH` reads a local file you name. It does not pass the path to a shell. Keep that file outside git.
+- `.venv/bin/python -m companion.scripts.pin_fact "some text"` puts that text on the process command line, where a shell history can keep it. Prefer `.venv/bin/python -m companion.scripts.pin_fact --id NUMBER` when the fact is already in the file. On Windows the interpreter is `.venv\Scripts\python.exe`.
+- `.venv/bin/python -m companion.memory eval-archive PATH` reads a local file you name. It does not pass the path to a shell. Keep that file outside git.
 
 ## Dependencies
 

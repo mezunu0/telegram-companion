@@ -4,4 +4,4 @@ if not exist ".venv\Scripts\python.exe" (
   echo No virtualenv yet. Run install.bat first.
   exit /b 1
 )
-".venv\Scripts\python.exe" bot.py
+".venv\Scripts\python.exe" -m companion.bot

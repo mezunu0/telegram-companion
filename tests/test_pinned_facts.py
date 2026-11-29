@@ -22,11 +22,11 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-import memory
-import memory_common
-import memory_facts
+import companion.memory as memory
+import companion.memory_common as memory_common
+import companion.memory_facts as memory_facts
 import memory_slots
-import memory_usage
+import companion.memory_usage as memory_usage
 
 FLAG = memory.PINNED_FACTS_ENV
 LIFECYCLE = memory.FACTS_LIFECYCLE_ENV
@@ -561,9 +561,10 @@ def test_legacy_string_list_still_loads():
 def run_pin(temp, *args):
     env = os.environ.copy()
     env["PYTHONPATH"] = ROOT
+    env["COMPANION_ROOT"] = temp
     env.pop(FLAG, None)
     return subprocess.run(
-        [sys.executable, "-m", "scripts.pin_fact", *args],
+        [sys.executable, "-m", "companion.scripts.pin_fact", *args],
         cwd=temp,
         env=env,
         capture_output=True,

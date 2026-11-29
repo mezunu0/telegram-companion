@@ -10,7 +10,7 @@ Copy this repository, describe your character in the prompts, and run your own b
 
 Kept up on a best-effort basis, when there is time. Issues and pull requests are welcome. There is no guaranteed response time, and no promise that a report will be fixed. Forks are welcome. Security reports go through GitHub private vulnerability reporting; that channel is best-effort too. See [SECURITY.md](SECURITY.md).
 
-Run commands from the repository root. The bot looks for `prompts/` and `data/` in the current directory.
+Run commands from the repository root. The bot reads `prompts/`, `data/`, and `.env` from that folder, next to `companion/`.
 
 ## Features
 
@@ -42,19 +42,19 @@ The first fact or archive search downloads the embedding model. The console prin
 
 ## Architecture
 
-A message crosses a few files. `bot.py` is Telegram. The `memory_*.py` files are the memory. The character lives in `prompts/`. What the bot writes lives in `data/`.
+A message crosses a few files in `companion/`. `companion/bot.py` is Telegram. The `companion/memory_*.py` files are the memory. The character lives in `prompts/`. What the bot writes lives in `data/`. Those folders, and `.env`, stay at the repository root.
 
 ### Files
 
-- `bot.py` — who may talk, the xAI call, and the reply sent back to Telegram.
-- `memory.py` — what `bot.py` imports. Also `python memory.py eval-archive` for your own search cases.
-- `memory_common.py` — paths, flags, the xAI client, locks, and atomic writes.
-- `memory_history.py` — the live dialogue, the clock note, and the variety note.
-- `memory_diary.py` — the diary rewrite, and the commit that shortens history.
-- `memory_facts.py` — short facts, search, and pins.
-- `memory_archive.py` — old turns by month, and search over them.
-- `memory_usage.py` — lengths and token counts. The reply text is not stored.
-- `scripts/pin_fact.py` — mark a fact as pinned without editing JSON by hand.
+- `companion/bot.py` — who may talk, the xAI call, and the reply sent back to Telegram.
+- `companion/memory.py` — what `companion/bot.py` imports. Also `python -m companion.memory eval-archive` for your own search cases.
+- `companion/memory_common.py` — paths, flags, the xAI client, locks, and atomic writes. It resolves `prompts/`, `data/`, and `.env` from the repository root.
+- `companion/memory_history.py` — the live dialogue, the clock note, and the variety note.
+- `companion/memory_diary.py` — the diary rewrite, and the commit that shortens history.
+- `companion/memory_facts.py` — short facts, search, and pins.
+- `companion/memory_archive.py` — old turns by month, and search over them.
+- `companion/memory_usage.py` — lengths and token counts. The reply text is not stored.
+- `companion/scripts/pin_fact.py` — mark a fact as pinned without editing JSON by hand.
 - `prompts/` — `system_prompt.txt` (how to answer) and `personality.txt` (the character card). Git has only the `.example.txt` copies. If a real file is missing, that part of the request is empty.
 - `data/` — this companion's memory. It is not committed.
 
@@ -70,11 +70,11 @@ flowchart TD
     F --> G[Send the reply]
 ```
 
-Telegram hands the update to `bot.py`. If the chat is not private, or the sender is not `ALLOWED_USER_ID` and not in `COMPANION_ALLOWED_USER_IDS`, the bot stops. It does not call the model.
+Telegram hands the update to `companion/bot.py`. If the chat is not private, or the sender is not `ALLOWED_USER_ID` and not in `COMPANION_ALLOWED_USER_IDS`, the bot stops. It does not call the model.
 
 The user's text is appended to `data/history.json`. Context is then one system block plus that history. The block is, in order: the system prompt, the character card, the diary, pinned facts when that flag is on, up to four closest facts, and up to three archive fragments. The live turns follow. A note with the local time, and a variety note when it applies, sit immediately before the latest user line.
 
-`bot.py` sends that to xAI, model `grok-4.20-0309-non-reasoning`. A dropped connection, a timeout, 429, or a 5xx is retried. The reply is written into `data/history.json`, and a usage line (counts and lengths, not the text) is appended to `data/usage_log.jsonl`. Telegram then gets the reply as Markdown, or as plain text if Markdown is rejected.
+`companion/bot.py` sends that to xAI, model `grok-4.20-0309-non-reasoning`. A dropped connection, a timeout, 429, or a 5xx is retried. The reply is written into `data/history.json`, and a usage line (counts and lengths, not the text) is appended to `data/usage_log.jsonl`. Telegram then gets the reply as Markdown, or as plain text if Markdown is rejected.
 
 Messages from the same person are taken one at a time, so two replies do not write the files together.
 
@@ -141,7 +141,7 @@ tar -C /opt/companion -czf ~/companion-data-$(date +%F).tar.gz data
 Pin a fact from the bot directory. The text you pass on the command line can remain in your shell history, so prefer `--id` when the fact is already stored.
 
 ```bash
-.venv/bin/python -m scripts.pin_fact --id NUMBER
+.venv/bin/python -m companion.scripts.pin_fact --id NUMBER
 ```
 
 On Windows the interpreter is `.venv\Scripts\python.exe`.
@@ -151,7 +151,7 @@ On Windows the interpreter is `.venv\Scripts\python.exe`.
 Keep your own archive-search cases outside the repository.
 
 ```bash
-.venv/bin/python memory.py eval-archive path/to/cases.json
+.venv/bin/python -m companion.memory eval-archive path/to/cases.json
 ```
 
 Exit code `0` means every case is `hit`. `1` means a `miss` or `error`. `2` means a bad call or an unreadable file.
@@ -189,23 +189,23 @@ How flags work:
 | `COMPANION_IMAGE_MEMORY` | disabled | Remember what is visible in the photo | Only together with `COMPANION_IMAGES`. The description is at most 320 characters |
 | `COMPANION_FACTS_LIFECYCLE` | disabled | The summary reply can add, update, merge, or retire a fact | When unsure, the model is told not to touch a fact. Retired facts stay in the file |
 | `COMPANION_PINNED_FACTS` | disabled | Pinned facts are always in the request, apart from search | New facts are not pinned by themselves |
-| `COMPANION_ARCHIVE_EVAL_CASES` | not set | Path to your own search cases when the argument is omitted | Only `.venv/bin/python memory.py eval-archive`. It does not affect replies |
+| `COMPANION_ARCHIVE_EVAL_CASES` | not set | Path to your own search cases when the argument is omitted | Only `.venv/bin/python -m companion.memory eval-archive`. It does not affect replies |
 
 ## Layout
 
 ```text
-bot.py                 Telegram and model requests
-memory.py              import memory, and python memory.py eval-archive
-memory_common.py       Paths, flags, xAI client, locks, atomic writes
-memory_diary.py        Diary and commit
-memory_facts.py        Facts, lifecycle, pins
-memory_archive.py      Archive and search
-memory_history.py      History, time, variety notes
-memory_usage.py        Length and token log, without reply text
-scripts/pin_fact.py    Mark a fact as pinned
-prompts/               Examples in git, real prompts only on disk
-data/                  This companion's memory
-tests/                 Checks that need no network
+companion/bot.py                 Telegram and model requests
+companion/memory.py              import companion.memory, and python -m companion.memory eval-archive
+companion/memory_common.py       Paths, flags, xAI client, locks, atomic writes
+companion/memory_diary.py        Diary and commit
+companion/memory_facts.py        Facts, lifecycle, pins
+companion/memory_archive.py      Archive and search
+companion/memory_history.py      History, time, variety notes
+companion/memory_usage.py        Length and token log, without reply text
+companion/scripts/pin_fact.py    Mark a fact as pinned
+prompts/                         Examples in git, real prompts only on disk
+data/                            This companion's memory
+tests/                           Checks that need no network
 ```
 
 ## Tests

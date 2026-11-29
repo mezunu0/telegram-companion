@@ -21,10 +21,10 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-import memory
+import companion.memory as memory
 import memory_slots
-import memory_common
-import memory_facts
+import companion.memory_common as memory_common
+import companion.memory_facts as memory_facts
 
 NOW = datetime(2026, 11, 4, 10, 2, 3)
 NOW_ISO = NOW.isoformat(timespec="seconds")

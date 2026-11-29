@@ -21,10 +21,10 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-import bot as bot_module
-import memory
+import companion.bot as bot_module
+import companion.memory as memory
 import memory_slots
-import memory_common
+import companion.memory_common as memory_common
 
 ENV_KEYS = (
     "TELEGRAM_TOKEN",
@@ -92,7 +92,9 @@ def test_import_and_startup_without_tokens():
             sys.executable,
             "-c",
             (
-                "import sys, memory, bot\n"
+                "import sys\n"
+                "import companion.memory as memory\n"
+                "import companion.bot as bot\n"
                 "assert memory._embedder is None\n"
                 "assert memory._client is None\n"
                 "assert 'sentence_transformers' not in sys.modules\n"
@@ -111,7 +113,7 @@ def test_import_and_startup_without_tokens():
     assert elapsed < 15, elapsed
 
     failed = subprocess.run(
-        [sys.executable, "bot.py"],
+        [sys.executable, "-m", "companion.bot"],
         cwd=ROOT,
         env=clean_env(),
         capture_output=True,
@@ -130,7 +132,7 @@ def test_import_and_startup_without_tokens():
     invalid["XAI_API_KEY"] = "xai-test"
     invalid["ALLOWED_USER_ID"] = "не-число"
     invalid_run = subprocess.run(
-        [sys.executable, "bot.py"],
+        [sys.executable, "-m", "companion.bot"],
         cwd=ROOT,
         env=invalid,
         capture_output=True,

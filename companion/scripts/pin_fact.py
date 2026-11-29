@@ -1,7 +1,7 @@
 """Pin a fact without editing JSON by hand.
 
-    python -m scripts.pin_fact "His name is Alex"
-    python -m scripts.pin_fact --id 3
+    python -m companion.scripts.pin_fact "His name is Alex"
+    python -m companion.scripts.pin_fact --id 3
 
 New text is appended as an active record with pinned. An already active
 fact with the same text is only marked, with no second copy. A list of strings
@@ -11,14 +11,14 @@ is not broken: the matching string becomes a record, and the other strings stay.
 import json
 import sys
 
-import memory_common
-import memory_facts
+from .. import memory_common
+from .. import memory_facts
 
 
 def _usage():
     return (
-        'Usage: python -m scripts.pin_fact "text" '
-        "| python -m scripts.pin_fact --id NUMBER"
+        'Usage: python -m companion.scripts.pin_fact "text" '
+        "| python -m companion.scripts.pin_fact --id NUMBER"
     )
 
 

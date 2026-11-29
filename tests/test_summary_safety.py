@@ -17,10 +17,10 @@ from types import SimpleNamespace
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-import bot
-import memory
+import companion.bot as bot
+import companion.memory as memory
 import memory_slots
-import memory_common
+import companion.memory_common as memory_common
 
 SECRET = "секретная-реплика-не-для-лога"
 PATH_ATTRS = (

@@ -3,8 +3,8 @@ import json
 import re
 import math
 import numpy as np
-import memory_common as common
-import memory_history as history_mod
+from . import memory_common as common
+from . import memory_history as history_mod
 
 
 

@@ -99,7 +99,7 @@ Type=simple
 User=companion
 WorkingDirectory=/opt/companion
 EnvironmentFile=/opt/companion/.env
-ExecStart=/opt/companion/.venv/bin/python bot.py
+ExecStart=/opt/companion/.venv/bin/python -m companion.bot
 Restart=on-failure
 RestartSec=5
 
@@ -135,7 +135,7 @@ tar -C /opt/companion -czf ~/companion-data-$(date +%F).tar.gz data
 sudo systemctl start companion.service
 ```
 
-В архиве история, дневник, факты и кэши. В git его не клади. Чтобы вернуть копию, останови бота, распакуй так, чтобы `data/` лежал рядом с `bot.py`, и запусти снова.
+В архиве история, дневник, факты и кэши. В git его не клади. Чтобы вернуть копию, останови бота, распакуй так, чтобы `data/` лежал в корне репозитория рядом с `prompts/` и `companion/`, и запусти снова.
 
 ## 10. Если что-то не так
 
@@ -149,7 +149,7 @@ sudo systemctl start companion.service
 
 **В чате английская фраза об ошибке.** Вызов модели не удался. Готовая фраза: `Something went wrong. Try again in a little while.` Временные сбои xAI бот повторяет сам. Проверь ключ, сеть и лог процесса. Ключа в логе быть не должно. Если видишь `[redacted]`, это был секрет, и его спрятали специально. Обычные ответы идут на языке твоих промптов.
 
-**Запущен не из той папки.** `prompts/` и `data/` читаются из текущего каталога. В службе `WorkingDirectory` должен быть каталог с `bot.py`.
+**Запущен не из той папки.** `prompts/`, `data/` и `.env` читаются из корня репозитория, каталога с `companion/`. В службе `WorkingDirectory` должен быть этот каталог, чтобы `python -m companion.bot` нашёл пакет.
 
 ## Привычки безопасности
 

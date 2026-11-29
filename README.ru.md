@@ -10,7 +10,7 @@ English: [README.md](README.md). A step-by-step guide: [docs/GUIDE.md](docs/GUID
 
 Проект поддерживается по мере сил и свободного времени. Issues и pull request'ы приветствуются. Срока ответа нет, и нет обещания, что сообщение будет исправлено. Форки приветствуются. О проблеме безопасности — закрытая форма GitHub (Security → Report a vulnerability); этот канал тоже по мере сил и свободного времени. См. [SECURITY.md](SECURITY.md).
 
-Команды ниже запускай из корня репозитория. Бот ищет `prompts/` и `data/` в текущем каталоге.
+Команды ниже запускай из корня репозитория. Бот читает `prompts/`, `data/` и `.env` из этого каталога, рядом с `companion/`.
 
 ## Что умеет
 
@@ -42,19 +42,19 @@ English: [README.md](README.md). A step-by-step guide: [docs/GUIDE.md](docs/GUID
 
 ## Архитектура
 
-Сообщение проходит несколько файлов. `bot.py` — это Telegram. Файлы `memory_*.py` — память. Персонаж лежит в `prompts/`. То, что бот записывает, лежит в `data/`.
+Сообщение проходит несколько файлов в `companion/`. `companion/bot.py` — это Telegram. Файлы `companion/memory_*.py` — память. Персонаж лежит в `prompts/`. То, что бот записывает, лежит в `data/`. Эти каталоги и `.env` остаются в корне репозитория.
 
 ### Файлы
 
-- `bot.py` — кто может писать, вызов xAI и ответ в Telegram.
-- `memory.py` — то, что импортирует `bot.py`. Ещё `python memory.py eval-archive` для своих случаев поиска.
-- `memory_common.py` — пути, флаги, клиент xAI, замки и атомарная запись.
-- `memory_history.py` — живой диалог, заметка о времени и заметка о разнообразии.
-- `memory_diary.py` — перезапись дневника и фиксация, которая укорачивает историю.
-- `memory_facts.py` — короткие факты, поиск и закрепление.
-- `memory_archive.py` — старые реплики по месяцам и поиск по ним.
-- `memory_usage.py` — длины и числа токенов. Текст ответа туда не пишется.
-- `scripts/pin_fact.py` — закрепить факт, не правя JSON руками.
+- `companion/bot.py` — кто может писать, вызов xAI и ответ в Telegram.
+- `companion/memory.py` — то, что импортирует `companion/bot.py`. Ещё `python -m companion.memory eval-archive` для своих случаев поиска.
+- `companion/memory_common.py` — пути, флаги, клиент xAI, замки и атомарная запись. `prompts/`, `data/` и `.env` он берёт из корня репозитория.
+- `companion/memory_history.py` — живой диалог, заметка о времени и заметка о разнообразии.
+- `companion/memory_diary.py` — перезапись дневника и фиксация, которая укорачивает историю.
+- `companion/memory_facts.py` — короткие факты, поиск и закрепление.
+- `companion/memory_archive.py` — старые реплики по месяцам и поиск по ним.
+- `companion/memory_usage.py` — длины и числа токенов. Текст ответа туда не пишется.
+- `companion/scripts/pin_fact.py` — закрепить факт, не правя JSON руками.
 - `prompts/` — `system_prompt.txt` (как отвечать) и `personality.txt` (карточка персонажа). В git только копии `.example.txt`. Если настоящего файла нет, эта часть запроса пустая.
 - `data/` — память этого компаньона. В git её нет.
 
@@ -70,11 +70,11 @@ flowchart TD
     F --> G[Отправить ответ]
 ```
 
-Telegram отдаёт сообщение в `bot.py`. Если чат не личный или отправителя нет ни в `ALLOWED_USER_ID`, ни в `COMPANION_ALLOWED_USER_IDS`, бот останавливается и модель не вызывает.
+Telegram отдаёт сообщение в `companion/bot.py`. Если чат не личный или отправителя нет ни в `ALLOWED_USER_ID`, ни в `COMPANION_ALLOWED_USER_IDS`, бот останавливается и модель не вызывает.
 
 Текст пользователя дописывается в `data/history.json`. Контекст — один системный блок и эта история. В блоке по порядку: системный промпт, карточка персонажа, дневник, закреплённые факты (если этот флаг включён), до четырёх ближайших фактов и до трёх фрагментов архива. Дальше идут живые реплики. Заметка с местным временем и, когда она нужна, заметка о разнообразии стоят сразу перед последней репликой пользователя.
 
-`bot.py` отправляет это в xAI, модель `grok-4.20-0309-non-reasoning`. Обрыв, таймаут, 429 и ответ 5xx повторяются. Ответ пишется в `data/history.json`, а строка расхода (числа и длины, не текст) дописывается в `data/usage_log.jsonl`. Потом Telegram получает ответ как Markdown, а если разметка отвергнута — тем же текстом без неё.
+`companion/bot.py` отправляет это в xAI, модель `grok-4.20-0309-non-reasoning`. Обрыв, таймаут, 429 и ответ 5xx повторяются. Ответ пишется в `data/history.json`, а строка расхода (числа и длины, не текст) дописывается в `data/usage_log.jsonl`. Потом Telegram получает ответ как Markdown, а если разметка отвергнута — тем же текстом без неё.
 
 Сообщения одного человека идут по одному, чтобы две записи не портили файлы.
 
@@ -141,7 +141,7 @@ tar -C /opt/companion -czf ~/companion-data-$(date +%F).tar.gz data
 Закрепить факт можно из каталога бота. Текст в командной строке остаётся в истории оболочки, поэтому для уже лежащего факта лучше `--id`.
 
 ```bash
-.venv/bin/python -m scripts.pin_fact --id НОМЕР
+.venv/bin/python -m companion.scripts.pin_fact --id НОМЕР
 ```
 
 В Windows интерпретатор — `.venv\Scripts\python.exe`.
@@ -151,7 +151,7 @@ tar -C /opt/companion -czf ~/companion-data-$(date +%F).tar.gz data
 Свои случаи для проверки поиска держи вне репозитория.
 
 ```bash
-.venv/bin/python memory.py eval-archive path/to/cases.json
+.venv/bin/python -m companion.memory eval-archive path/to/cases.json
 ```
 
 Код выхода `0` — все случаи `hit`. `1` — есть `miss` или `error`. `2` — плохой вызов или файл не читается.
@@ -189,23 +189,23 @@ tar -C /opt/companion -czf ~/companion-data-$(date +%F).tar.gz data
 | `COMPANION_IMAGE_MEMORY` | выключено | Запоминать, что видно на фото | Только вместе с `COMPANION_IMAGES`. Описание не длиннее 320 знаков |
 | `COMPANION_FACTS_LIFECYCLE` | выключено | Тот же ответ саммари может добавить, обновить, слить или снять факт | При сомнении факт не трогают. Снятый факт остаётся в файле |
 | `COMPANION_PINNED_FACTS` | выключено | Закреплённые факты всегда в запросе, мимо поиска | Новый факт сам не закрепляется |
-| `COMPANION_ARCHIVE_EVAL_CASES` | не задан | Путь к своим случаям поиска, если аргумент не передали | Только `.venv/bin/python memory.py eval-archive`. На ответы бота не влияет |
+| `COMPANION_ARCHIVE_EVAL_CASES` | не задан | Путь к своим случаям поиска, если аргумент не передали | Только `.venv/bin/python -m companion.memory eval-archive`. На ответы бота не влияет |
 
 ## Состав
 
 ```text
-bot.py                 Telegram и запросы к модели
-memory.py              import memory и python memory.py eval-archive
-memory_common.py       Пути, флаги, клиент xAI, замки, атомарная запись
-memory_diary.py        Дневник и фиксация
-memory_facts.py        Факты, жизненный цикл, закрепление
-memory_archive.py      Архив и поиск
-memory_history.py      История, время, заметки о разнообразии
-memory_usage.py        Длины и журнал токенов, без текста ответа
-scripts/pin_fact.py    Пометить факт закреплённым
-prompts/               Примеры в git, настоящие промпты только на диске
-data/                  Память этого компаньона
-tests/                 Проверки без сети
+companion/bot.py                 Telegram и запросы к модели
+companion/memory.py              import companion.memory и python -m companion.memory eval-archive
+companion/memory_common.py       Пути, флаги, клиент xAI, замки, атомарная запись
+companion/memory_diary.py        Дневник и фиксация
+companion/memory_facts.py        Факты, жизненный цикл, закрепление
+companion/memory_archive.py      Архив и поиск
+companion/memory_history.py      История, время, заметки о разнообразии
+companion/memory_usage.py        Длины и журнал токенов, без текста ответа
+companion/scripts/pin_fact.py    Пометить факт закреплённым
+prompts/                         Примеры в git, настоящие промпты только на диске
+data/                            Память этого компаньона
+tests/                           Проверки без сети
 ```
 
 ## Тесты

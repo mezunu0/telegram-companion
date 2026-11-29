@@ -99,7 +99,7 @@ Type=simple
 User=companion
 WorkingDirectory=/opt/companion
 EnvironmentFile=/opt/companion/.env
-ExecStart=/opt/companion/.venv/bin/python bot.py
+ExecStart=/opt/companion/.venv/bin/python -m companion.bot
 Restart=on-failure
 RestartSec=5
 
@@ -135,7 +135,7 @@ tar -C /opt/companion -czf ~/companion-data-$(date +%F).tar.gz data
 sudo systemctl start companion.service
 ```
 
-The archive contains history, the diary, facts, and caches. Do not commit it. To restore, stop the bot, unpack so `data/` sits next to `bot.py`, and start again.
+The archive contains history, the diary, facts, and caches. Do not commit it. To restore, stop the bot, unpack so `data/` sits at the repository root next to `prompts/` and `companion/`, and start again.
 
 ## 10. If something is wrong
 
@@ -149,7 +149,7 @@ The archive contains history, the diary, facts, and caches. Do not commit it. To
 
 **An English error sentence in the chat.** The model call failed. The fixed reply is `Something went wrong. Try again in a little while.` Transient xAI errors are retried on their own. Check the key, the network, and the process log. The log should not contain the key. If you see `[redacted]`, that part was a secret and was hidden on purpose. Normal replies follow the language of your prompts.
 
-**Started in the wrong directory.** `prompts/` and `data/` are read from the current directory. The service `WorkingDirectory` must be the folder that contains `bot.py`.
+**Started in the wrong directory.** `prompts/`, `data/`, and `.env` are read from the repository root, the folder that contains `companion/`. The service `WorkingDirectory` must be that folder so `python -m companion.bot` can import the package.
 
 ## Security habits
 

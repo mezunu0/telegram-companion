@@ -17,15 +17,15 @@ from zoneinfo import ZoneInfo
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-import bot
-import memory
+import companion.bot as bot
+import companion.memory as memory
 import memory_slots
-import memory_common
-import memory_diary
-import memory_facts
-import memory_archive
-import memory_usage
-import memory_history
+import companion.memory_common as memory_common
+import companion.memory_diary as memory_diary
+import companion.memory_facts as memory_facts
+import companion.memory_archive as memory_archive
+import companion.memory_usage as memory_usage
+import companion.memory_history as memory_history
 
 NOW = datetime(2026, 11, 2, 7, 15, tzinfo=ZoneInfo("UTC"))
 LATER = NOW + timedelta(days=3, hours=2)

@@ -17,9 +17,10 @@ from zoneinfo import ZoneInfo
 import numpy as np
 from dotenv import load_dotenv
 
-load_dotenv()
+from . import memory_common
 
-import memory_common
+load_dotenv(os.path.join(memory_common.REPO_ROOT, ".env"))
+REPO_ROOT = memory_common.REPO_ROOT
 
 redact_secrets = memory_common.redact_secrets
 logger = memory_common.logger
@@ -53,7 +54,7 @@ class _RedactSecrets(logging.Filter):
 
 logger.addFilter(_RedactSecrets())
 
-from memory_common import (
+from .memory_common import (
     APIConnectionError,
     APIStatusError,
     APITimeoutError,
@@ -121,7 +122,7 @@ from memory_common import (
     images_enabled,
 )
 
-from memory_diary import (
+from .memory_diary import (
     COMMIT_VERSION,
     _SUMMARY_SYSTEM_PROMPT,
     _SummaryGate,
@@ -147,7 +148,7 @@ from memory_diary import (
     snapshot_previous_diary,
 )
 
-from memory_facts import (
+from .memory_facts import (
     _normalize_fact,
     _parse_fact_ops,
     _plan_fact_ops,
@@ -159,7 +160,7 @@ from memory_facts import (
     save_facts,
 )
 
-from memory_archive import (
+from .memory_archive import (
     _format_ranked_archive,
     _print_archive_eval,
     archive_content_words,
@@ -176,7 +177,7 @@ from memory_archive import (
     strip_stage_directions,
 )
 
-from memory_usage import (
+from .memory_usage import (
     DIARY_CHAR_FLAG,
     _reply_context_metrics,
     discard_reply_context_metrics,
@@ -187,7 +188,7 @@ from memory_usage import (
     save_reply_history,
 )
 
-from memory_history import (
+from .memory_history import (
     VARIETY_LOOKBACK,
     VARIETY_NOTE_PREFIX,
     VARIETY_NOTE_TAIL,
@@ -225,17 +226,17 @@ _archive_cache_mode = memory_common._archive_cache_mode
 
 
 def main(argv=None):
-    """python memory.py eval-archive PATH
+    """python -m companion.memory eval-archive PATH
 
     PATH or COMPANION_ARCHIVE_EVAL_CASES is JSON/JSONL outside the repository.
     Code 0 when every case is a hit. Code 1 when there is a miss or an error. Code 2 is a bad invocation.
     """
     args = sys.argv[1:] if argv is None else list(argv)
     if args[:1] != ["eval-archive"]:
-        print("Usage: python memory.py eval-archive PATH")
+        print("Usage: python -m companion.memory eval-archive PATH")
         return 2
     if len(args) > 2:
-        print("Usage: python memory.py eval-archive PATH")
+        print("Usage: python -m companion.memory eval-archive PATH")
         return 2
     path = args[1] if len(args) > 1 else (os.getenv(ARCHIVE_EVAL_CASES_ENV) or "").strip()
     if not path:

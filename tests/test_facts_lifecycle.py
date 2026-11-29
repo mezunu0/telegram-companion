@@ -20,11 +20,11 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-import memory
+import companion.memory as memory
 import memory_slots
-import memory_common
-import memory_diary
-import memory_facts
+import companion.memory_common as memory_common
+import companion.memory_diary as memory_diary
+import companion.memory_facts as memory_facts
 
 FLAG = memory.FACTS_LIFECYCLE_ENV
 PROMPT_SHA = "2f2a234741df4adca9e281fbb89641237f4722beee8531f3afa0680caa62cf13"

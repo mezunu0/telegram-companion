@@ -3,7 +3,7 @@ import json
 import re
 import unicodedata
 import numpy as np
-import memory_common as common
+from . import memory_common as common
 
 
 

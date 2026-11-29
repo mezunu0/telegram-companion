@@ -1,8 +1,8 @@
 import os
 import json
 import re
-import memory_common as common
-import memory_history as history_mod
+from . import memory_common as common
+from . import memory_history as history_mod
 
 
 

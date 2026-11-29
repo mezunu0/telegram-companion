@@ -4,11 +4,11 @@ import re
 import uuid
 import asyncio
 import threading
-import memory_common as common
-import memory_facts as facts_mod
-import memory_archive as archive_mod
-import memory_usage as usage_mod
-import memory_history as history_mod
+from . import memory_common as common
+from . import memory_facts as facts_mod
+from . import memory_archive as archive_mod
+from . import memory_usage as usage_mod
+from . import memory_history as history_mod
 
 
 

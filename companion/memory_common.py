@@ -59,9 +59,22 @@ def path_is_inside(root, path):
 
 
 
+def _repo_root():
+    """Directory that holds prompts/, data/, and .env. This package lives inside it.
+
+    COMPANION_ROOT points a test at a temporary copy of that layout.
+    """
+    override = os.environ.get("COMPANION_ROOT")
+    if override is not None and override.strip():
+        return os.path.abspath(override.strip())
+    here = os.path.dirname(os.path.abspath(__file__))
+    return os.path.dirname(here)
+
+
 # ===== FILE PATHS =====
-PROMPTS_DIR = "prompts"
-DATA_DIR = "data"
+REPO_ROOT = _repo_root()
+PROMPTS_DIR = os.path.join(REPO_ROOT, "prompts")
+DATA_DIR = os.path.join(REPO_ROOT, "data")
 
 
 SYSTEM_PROMPT_PATH = os.path.join(PROMPTS_DIR, "system_prompt.txt")

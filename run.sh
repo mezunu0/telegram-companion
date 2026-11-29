@@ -6,4 +6,4 @@ if [ ! -x .venv/bin/python ]; then
   echo "No virtualenv yet. Run ./install.sh first." >&2
   exit 1
 fi
-exec .venv/bin/python bot.py
+exec .venv/bin/python -m companion.bot

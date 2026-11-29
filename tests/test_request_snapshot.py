@@ -15,11 +15,11 @@ from zoneinfo import ZoneInfo
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-import memory
-import memory_archive
-import memory_common
-import memory_facts
-import memory_history
+import companion.memory as memory
+import companion.memory_archive as memory_archive
+import companion.memory_common as memory_common
+import companion.memory_facts as memory_facts
+import companion.memory_history as memory_history
 import memory_slots
 
 NOW = datetime(2026, 11, 2, 7, 15, tzinfo=ZoneInfo("UTC"))

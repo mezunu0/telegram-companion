@@ -11,7 +11,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-import memory_common
+import companion.memory_common as memory_common
 
 README = os.path.join(ROOT, "README.md")
 README_RU = os.path.join(ROOT, "README.ru.md")
@@ -125,11 +125,11 @@ def test_bool_flags_have_one_reader():
         text = open(path, encoding="utf-8").read()
         for match in GETENV_LITERAL.finditer(text):
             assert match.group(1) not in names, (path, match.group(0))
-    history = open(os.path.join(ROOT, "memory_history.py"), encoding="utf-8").read()
+    history = open(os.path.join(ROOT, "companion", "memory_history.py"), encoding="utf-8").read()
     assert history.count("os.getenv") == 1
     assert "BOT_TIMEZONE_ENV" in history
     for name in ("memory_facts.py", "memory_archive.py"):
-        text = open(os.path.join(ROOT, name), encoding="utf-8").read()
+        text = open(os.path.join(ROOT, "companion", name), encoding="utf-8").read()
         assert "os.getenv" not in text, name
     for fn in (
         memory_common._archive_bool_enabled,
@@ -142,7 +142,7 @@ def test_bool_flags_have_one_reader():
         memory_common.pinned_facts_enabled,
     ):
         assert "os.getenv" not in inspect.getsource(fn), fn.__name__
-    import memory_history
+    import companion.memory_history as memory_history
     for fn in (
         memory_history.variety_hint_enabled,
         memory_history.variety_hint_soft_enabled,

@@ -18,8 +18,8 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-import memory
-import memory_common
+import companion.memory as memory
+import companion.memory_common as memory_common
 
 NOW = datetime(2026, 11, 2, 12, 0, 0)
 QUERY_TEA = "хочу чай"

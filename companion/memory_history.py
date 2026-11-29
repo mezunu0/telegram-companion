@@ -3,7 +3,7 @@ import json
 import re
 from datetime import timedelta
 from zoneinfo import ZoneInfo
-import memory_common as common
+from . import memory_common as common
 
 
 
@@ -904,9 +904,9 @@ def build_messages(history, user_message="", now=None):
     (STRIP_HISTORY_EMOJI). Message order and the other texts stay the same.
     The note reads the already cleaned tail and does not put emoji back.
     """
-    import memory_facts as facts_mod
-    import memory_archive as archive_mod
-    import memory_usage as usage_mod
+    from . import memory_facts as facts_mod
+    from . import memory_archive as archive_mod
+    from . import memory_usage as usage_mod
     system = load_text(common.SYSTEM_PROMPT_PATH)
     personality = load_text(common.PERSONALITY_PATH)
     summary = load_text(common.SUMMARY_PATH)

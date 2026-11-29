@@ -9,10 +9,11 @@ from aiogram import Bot, Dispatcher, types
 from aiogram.filters import Command
 from aiogram.enums import ChatAction, ParseMode
 
-import memory
-from memory import load_dotenv
+from . import memory
+from .memory import load_dotenv
+from .memory_common import REPO_ROOT
 
-load_dotenv()
+load_dotenv(os.path.join(REPO_ROOT, ".env"))
 
 REQUIRED_ENV = ("TELEGRAM_TOKEN", "XAI_API_KEY", "ALLOWED_USER_ID")
 # Telegram clears the "typing…" status after about 5 seconds.

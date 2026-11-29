@@ -1,12 +1,12 @@
 """Where a test puts a stand-in: the module the code reads the name from."""
 
-import memory
-import memory_archive
-import memory_common
-import memory_diary
-import memory_facts
-import memory_history
-import memory_usage
+import companion.memory as memory
+import companion.memory_archive as memory_archive
+import companion.memory_common as memory_common
+import companion.memory_diary as memory_diary
+import companion.memory_facts as memory_facts
+import companion.memory_history as memory_history
+import companion.memory_usage as memory_usage
 
 STATE = {
     "ARCHIVE_DIR": memory_common,

@@ -16,9 +16,9 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-import memory
+import companion.memory as memory
 import memory_slots
-import memory_common
+import companion.memory_common as memory_common
 
 QUERY_PREFIX = "query: "
 PASSAGE_PREFIX = "passage: "

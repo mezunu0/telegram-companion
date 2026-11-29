@@ -10,11 +10,11 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-import memory
-import memory_facts
-import memory_archive
-import memory_history
-from memory import load_dotenv
+import companion.memory as memory
+import companion.memory_facts as memory_facts
+import companion.memory_archive as memory_archive
+import companion.memory_history as memory_history
+from companion.memory import load_dotenv
 
 PUBLIC = (
     'APIConnectionError',
@@ -173,7 +173,7 @@ def test_public_names_import_from_memory():
     missing = [name for name in PUBLIC if not hasattr(memory, name)]
     assert missing == [], missing
     namespace = {}
-    exec("from memory import " + ", ".join(PUBLIC), namespace)
+    exec("from companion.memory import " + ", ".join(PUBLIC), namespace)
     for name in PUBLIC:
         assert namespace[name] is getattr(memory, name), name
     assert load_dotenv is memory.load_dotenv
