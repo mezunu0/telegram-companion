@@ -40,6 +40,59 @@ A `COMPANION_*` flag or `VARIETY_HINT_SOFT` stays off until the value is `1` or 
 
 The first fact or archive search downloads the embedding model. The console prints `Loading the embedding model...`.
 
+## Architecture
+
+A message crosses a few files. `bot.py` is Telegram. The `memory_*.py` files are the memory. The character lives in `prompts/`. What the bot writes lives in `data/`.
+
+### Files
+
+- `bot.py` — who may talk, the xAI call, and the reply sent back to Telegram.
+- `memory.py` — what `bot.py` imports. Also `python memory.py eval-archive` for your own search cases.
+- `memory_common.py` — paths, flags, the xAI client, locks, and atomic writes.
+- `memory_history.py` — the live dialogue, the clock note, and the variety note.
+- `memory_diary.py` — the diary rewrite, and the commit that shortens history.
+- `memory_facts.py` — short facts, search, and pins.
+- `memory_archive.py` — old turns by month, and search over them.
+- `memory_usage.py` — lengths and token counts. The reply text is not stored.
+- `scripts/pin_fact.py` — mark a fact as pinned without editing JSON by hand.
+- `prompts/` — `system_prompt.txt` (how to answer) and `personality.txt` (the character card). Git has only the `.example.txt` copies. If a real file is missing, that part of the request is empty.
+- `data/` — this companion's memory. It is not committed.
+
+### One message
+
+```mermaid
+flowchart TD
+    A[Telegram message] --> B{"Private chat and allowed id?"}
+    B -->|no| C[Stop without a model call]
+    B -->|yes| D[Save the turn and assemble context]
+    D --> E[Call xAI]
+    E --> F[Store the reply in history]
+    F --> G[Send the reply]
+```
+
+Telegram hands the update to `bot.py`. If the chat is not private, or the sender is not `ALLOWED_USER_ID` and not in `COMPANION_ALLOWED_USER_IDS`, the bot stops. It does not call the model.
+
+The user's text is appended to `data/history.json`. Context is then one system block plus that history. The block is, in order: the system prompt, the character card, the diary, pinned facts when that flag is on, up to four closest facts, and up to three archive fragments. The live turns follow. A note with the local time, and a variety note when it applies, sit immediately before the latest user line.
+
+`bot.py` sends that to xAI, model `grok-4.20-0309-non-reasoning`. A dropped connection, a timeout, 429, or a 5xx is retried. The reply is written into `data/history.json`, and a usage line (counts and lengths, not the text) is appended to `data/usage_log.jsonl`. Telegram then gets the reply as Markdown, or as plain text if Markdown is rejected.
+
+Messages from the same person are taken one at a time, so two replies do not write the files together.
+
+If the live history has already reached 55 messages, the diary rewrite runs in that save step, before the model call. The older turns move to the archive, the diary is replaced, and the latest 25 turns stay. With `COMPANION_BACKGROUND_SUMMARY` on, the reply goes out first and that rewrite starts afterward. A second rewrite does not start while one is running.
+
+### Memory layers
+
+- **History.** `data/history.json`. The turns since the last diary rewrite. This is what the model sees as the live dialogue.
+- **Facts.** `data/facts.json`. Short lines about the person. Search is local (`intfloat/multilingual-e5-base`) and keeps up to four facts above a similarity of 0.35. The vectors sit in `data/facts_embeddings.npy`.
+- **Diary.** `data/summary.txt`. A full text, replaced rather than appended. Before replacement the current file is copied to `data/summary_snapshots/`, unless it was empty. An unfinished rewrite is `data/memory_commit.json`. The next start finishes it before a new turn.
+- **Archive.** `data/archive/YYYY-MM.json`. Turns that left the live history. Search returns up to three fragments above 0.45. The vectors sit in `data/archive_embeddings.npy`.
+
+By default a diary rewrite only adds new facts. It does not edit or retire old ones, and a reply that does not parse leaves history and facts as they were.
+
+### Optional switches
+
+`COMPANION_*` flags and `VARIETY_HINT_SOFT` stay off until `.env` sets them to `1` or `true`. `yes` and `on` do not count. `STRIP_HISTORY_EMOJI` and `VARIETY_HINT` stay on until you set `0` or `false`. Photos, pins, fact edits, the diary cap, background summarization, and the archive search options are named in the table under [Environment variables](#environment-variables). A new flag does not turn itself on.
+
 ## Security
 
 Read [SECURITY.md](SECURITY.md) before you put the bot on a server. Maintenance is best-effort, when there is time. Issues and pull requests are welcome, with no guaranteed response or fix. For a security issue, use GitHub private vulnerability reporting (also best-effort). Forks are welcome.
