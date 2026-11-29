@@ -32,7 +32,7 @@ A `COMPANION_*` flag or `VARIETY_HINT_SOFT` stays off until the value is `1` or 
 
 ## Quick start
 
-1. Clone https://github.com/albedo-69/telegram-companion into an empty directory.
+1. Clone https://github.com/mezunu0/telegram-companion into an empty directory.
 2. Run `./install.sh` on Linux or macOS, or `install.bat` on Windows. It creates a virtualenv, installs `requirements.txt`, and copies examples if the real files are missing. It does not use sudo and does not install a service.
 3. Open `.env` and fill the three required lines: `TELEGRAM_TOKEN`, `XAI_API_KEY`, and `ALLOWED_USER_ID` (your numeric Telegram id). Leave the optional section commented.
 4. Edit `prompts/personality.txt` and `prompts/system_prompt.txt`.
