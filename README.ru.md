@@ -32,7 +32,7 @@ English: [README.md](README.md). A step-by-step guide: [docs/GUIDE.md](docs/GUID
 
 ## Быстрый старт
 
-1. Склонируй https://github.com/albedo-69/telegram-companion в пустой каталог.
+1. Склонируй https://github.com/mezunu0/telegram-companion в пустой каталог.
 2. Запусти `./install.sh` на Linux или macOS, либо `install.bat` на Windows. Скрипт создаёт виртуальное окружение, ставит `requirements.txt` и копирует примеры, если настоящих файлов ещё нет. Он не вызывает sudo и не ставит службу.
 3. Открой `.env` и заполни три обязательные строки: `TELEGRAM_TOKEN`, `XAI_API_KEY` и `ALLOWED_USER_ID` (твой числовой Telegram id). Необязательный раздел можно оставить закомментированным.
 4. Отредактируй `prompts/personality.txt` и `prompts/system_prompt.txt`.
