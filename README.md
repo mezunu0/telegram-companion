@@ -40,6 +40,20 @@ A `COMPANION_*` flag or `VARIETY_HINT_SOFT` stays off until the value is `1` or 
 
 The first fact or archive search downloads the embedding model. The console prints `Loading the embedding model...`.
 
+## Minimum server requirements
+
+One vCPU. No GPU. Replies come from xAI. The local embedding model runs on the CPU.
+
+Python 3.12 or newer. `numpy==2.5.4` in `requirements.txt` requires it, and `install.sh` / `install.bat` exit if the interpreter is older.
+
+On 64-bit Linux, `./install.sh` built a 5.8 GB virtualenv. Most of that is PyTorch, which arrives with `sentence-transformers`. The embedding-model cache was 1.1 GB. `data/` grows with the history and the archive. Keep at least 10 GB free, apart from the operating system.
+
+While the bot was polling and answering, before any fact search, the process peaked at 196 MB. After it loaded `intfloat/multilingual-e5-base`, the peak was 1.6 GB. 2 GB of RAM holds that model with little left for the system. 4 GB leaves room.
+
+A Linux VPS is the usual host. Ubuntu 22.04, Debian 12, or another current release is fine. A Windows or macOS computer uses the same steps: `install.bat` and `run.bat`, or `install.sh` and `run.sh`.
+
+The server needs outbound HTTPS to `api.telegram.org` and `api.x.ai`. It does not need an open inbound port. `companion/bot.py` collects updates with long polling (`start_polling`).
+
 ## Architecture
 
 A message crosses a few files in `companion/`. `companion/bot.py` is Telegram. The `companion/memory_*.py` files are the memory. The character lives in `prompts/`. What the bot writes lives in `data/`. Those folders, and `.env`, stay at the repository root.
